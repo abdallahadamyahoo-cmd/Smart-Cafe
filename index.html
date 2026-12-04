@@ -1,23 +1,523 @@
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Cafe | المينيو الذكي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #0f172a; color: #f8fafc; }
+    .glass { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyA6XF8cHhJGdKNemebYNdQoJVMy3Ektphw",
-    authDomain: "smart-cafe-df364.firebaseapp.com",
-    projectId: "smart-cafe-df364",
-    storageBucket: "smart-cafe-df364.firebasestorage.app",
-    messagingSenderId: "831540197184",
-    appId: "1:831540197184:web:4095e4cc03b3fb01b2aca5",
-    measurementId: "G-K1VMEQ074X"
-  };
+  <!-- الهيدر العلوي -->
+  <header class="sticky top-0 z-40 glass px-4 py-3 flex justify-between items-center shadow-lg">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">☕</span>
+      <div>
+        <h1 class="font-extrabold text-lg text-amber-400 leading-tight">SMART CAFE</h1>
+        <p id="headerSubtitle" class="text-xs text-slate-400">أهلاً بيك في كافيه المستقبل</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="tableBadge" class="hidden bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-bold">
+        ترابيزة #--
+      </span>
+      <button onclick="toggleView()" id="modeSwitchBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">
+        دخول الستاف 🔐
+      </button>
+    </div>
+  </header>
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
+  <!-- ==================== 1. واجهة الزبون ==================== -->
+  <main id="customerView" class="max-w-xl mx-auto p-4 space-y-6">
+    
+    <!-- تنبيه لو مفيش رقم ترابيزة في اللينك -->
+    <div id="tableSelectorBox" class="hidden glass p-4 rounded-2xl border-amber-500/40">
+      <p class="text-sm text-amber-300 font-bold mb-2">👋 منورنا! اختار رقم ترابيزتك عشان نبدأ:</p>
+      <div class="flex gap-2">
+        <input type="number" id="manualTableInput" min="1" max="50" placeholder="رقم الترابيزة (1 - 50)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
+        <button onclick="setManualTable()" class="bg-amber-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm">تأكيد</button>
+      </div>
+    </div>
+
+    <!-- تتبع الأوردر الحالي للزبون -->
+    <div id="activeOrderTracker" class="hidden glass p-4 rounded-2xl border-emerald-500/40 space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-emerald-400 font-bold">● طلبك الحالي قيد المتابعة</span>
+        <span id="trackerOrderId" class="text-xs text-slate-400"></span>
+      </div>
+      <p id="trackerStatusText" class="text-base font-bold text-white">⏳ تم إرسال طلبك للباريستا...</p>
+      <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+        <div id="trackerProgress" class="bg-amber-500 h-full transition-all duration-500" style="width: 33%"></div>
+      </div>
+    </div>
+
+    <!-- أزرار سريعة (نادي الويتر) -->
+    <div class="flex gap-2">
+      <button onclick="callWaiter('طلب ويتر للمساعدة 🙋‍♂️')" class="flex-1 glass hover:bg-slate-800 py-2.5 px-3 rounded-xl text-xs font-bold text-sky-300 flex items-center justify-center gap-1.5 border border-sky-500/30">
+        <span>🔔</span> نادي الويتر
+      </button>
+      <button onclick="callWaiter('طلب الشيك / الحساب 🧾')" class="flex-1 glass hover:bg-slate-800 py-2.5 px-3 rounded-xl text-xs font-bold text-emerald-300 flex items-center justify-center gap-1.5 border border-emerald-500/30">
+        <span>💳</span> اطلب الحساب
+      </button>
+    </div>
+
+    <!-- فلاتر الأقسام -->
+    <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <button onclick="filterMenu('all')" class="cat-btn bg-amber-500 text-slate-950 font-bold px-4 py-1.5 rounded-full text-xs whitespace-nowrap">الكل</button>
+      <button onclick="filterMenu('hot')" class="cat-btn bg-slate-800 text-slate-300 font-bold px-4 py-1.5 rounded-full text-xs whitespace-nowrap">☕ قهوة سخنة</button>
+      <button onclick="filterMenu('iced')" class="cat-btn bg-slate-800 text-slate-300 font-bold px-4 py-1.5 rounded-full text-xs whitespace-nowrap">🧊 آيس كوفي</button>
+      <button onclick="filterMenu('dessert')" class="cat-btn bg-slate-800 text-slate-300 font-bold px-4 py-1.5 rounded-full text-xs whitespace-nowrap">🍰 حلويات</button>
+    </div>
+
+    <!-- قائمة المنتجات -->
+    <div id="menuGrid" class="grid grid-cols-1 gap-3"></div>
+
+    <!-- شريط السلة السفلي -->
+    <div id="cartBar" class="hidden fixed bottom-4 left-4 right-4 max-w-xl mx-auto bg-amber-500 text-slate-950 p-3.5 rounded-2xl shadow-2xl flex justify-between items-center z-50">
+      <div>
+        <p class="text-xs font-bold">السلة (<span id="cartCount">0</span> أصناف)</p>
+        <p class="text-lg font-extrabold"><span id="cartTotal">0</span> ج.م</p>
+      </div>
+      <button onclick="openCartModal()" class="bg-slate-950 text-amber-400 font-bold px-5 py-2.5 rounded-xl text-sm shadow">
+        مراجعة وطلب ⬅️
+      </button>
+    </div>
+  </main>
+
+  <!-- مودال تفاصيل الصنف قبل الإضافة -->
+  <div id="itemModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-5 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 id="modalItemName" class="text-lg font-extrabold text-amber-400"></h3>
+          <p id="modalItemPrice" class="text-sm text-slate-300"></p>
+        </div>
+        <button onclick="closeItemModal()" class="text-slate-400 text-xl font-bold">✕</button>
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">السكر / الإضافات:</label>
+        <select id="modalSugar" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm">
+          <option value="سكر مظبوط">سكر مظبوط</option>
+          <option value="سادة (بدون سكر)">سادة (بدون سكر)</option>
+          <option value="سكر زيادة">سكر زيادة</option>
+          <option value="على الريحة">على الريحة</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">ملاحظات للباريستا (اختياري):</label>
+        <input type="text" id="modalNotes" placeholder="مثلاً: لبن قليل الدسم، ثلج زيادة..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm">
+      </div>
+      <button onclick="confirmAddToCart()" class="w-full bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl text-sm">
+        إضافة للسلة 🛒
+      </button>
+    </div>
+  </div>
+
+  <!-- مودال السلة وتأكيد الأوردر -->
+  <div id="cartModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-extrabold text-amber-400">ملخص طلبك 🧾</h3>
+        <button onclick="closeCartModal()" class="text-slate-400 text-xl font-bold">✕</button>
+      </div>
+      <div id="cartItemsList" class="overflow-y-auto space-y-2 flex-1"></div>
+      <div class="border-t border-slate-700 pt-3 flex justify-between font-extrabold text-base">
+        <span>الإجمالي:</span>
+        <span class="text-amber-400"><span id="modalCartTotal">0</span> ج.م</span>
+      </div>
+      <button id="submitOrderBtn" onclick="submitOrder()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm">
+        إرسال الأوردر للباريستا 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. واجهة الباريستا والويتر (محمية) ==================== -->
+  <section id="staffView" class="hidden max-w-4xl mx-auto p-4 space-y-6">
+    
+    <!-- شاشة تسجيل الدخول -->
+    <div id="staffLoginBox" class="max-w-sm mx-auto glass p-6 rounded-3xl space-y-4 mt-8">
+      <h2 class="text-xl font-extrabold text-center text-amber-400">دخول الباريستا والويتر 🔐</h2>
+      <p class="text-xs text-center text-slate-400">سجل بالإيميل والباسورد الخاصين بالكافيه</p>
+      <input type="email" id="staffEmail" placeholder="الإيميل (admin@cafe.com)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm">
+      <input type="password" id="staffPassword" placeholder="كلمة المرور" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm">
+      <button onclick="loginStaff()" class="w-full bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl text-sm">تسجيل الدخول</button>
+      <p id="loginError" class="text-xs text-red-400 text-center hidden"></p>
+    </div>
+
+    <!-- لوحة التحكم بعد الدخول -->
+    <div id="staffDashboard" class="hidden space-y-6">
+      <div class="flex justify-between items-center glass p-3 rounded-2xl">
+        <span class="text-xs text-emerald-400 font-bold">🟢 متصل لايف بقاعدة البيانات</span>
+        <button onclick="logoutStaff()" class="text-xs bg-red-500/20 text-red-300 px-3 py-1 rounded-lg">تسجيل خروج</button>
+      </div>
+
+      <!-- تنبيهات الويتر العاجلة -->
+      <div>
+        <h3 class="text-sm font-extrabold text-sky-400 mb-2">🔔 نداءات الويتر والترابيزات الجاهزة</h3>
+        <div id="waiterAlertsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <p class="text-xs text-slate-500">لا توجد نداءات حالياً...</p>
+        </div>
+      </div>
+
+      <!-- شاشة الباريستا (KDS) -->
+      <div>
+        <h3 class="text-sm font-extrabold text-amber-400 mb-2">👨‍🍳 طلبات الباريستا (Kitchen Display)</h3>
+        <div id="ordersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- مولّد روابط NFC و QR Code للترابيزات -->
+      <div class="glass p-4 rounded-2xl space-y-3">
+        <h3 class="text-sm font-extrabold text-purple-400">📲 مولّد QR Code وروابط NFC للترابيزات</h3>
+        <div class="flex gap-2">
+          <input type="number" id="qrTableNum" min="1" max="50" value="1" placeholder="رقم الترابيزة" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm w-32">
+          <button onclick="generateTableQR()" class="bg-purple-500 text-white font-bold px-4 py-2 rounded-xl text-xs">توليد الرابط والـ QR</button>
+        </div>
+        <div id="qrResultBox" class="hidden pt-2 flex flex-col sm:flex-row items-center gap-4">
+          <img id="qrImage" src="" alt="QR Code" class="w-36 h-36 bg-white p-2 rounded-xl">
+          <div class="space-y-2 text-center sm:text-right">
+            <p class="text-xs text-slate-300">انسخ اللينك ده واكتبه على ستيكر الـ NFC:</p>
+            <input type="text" id="nfcLinkOutput" readonly class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-amber-300">
+            <button onclick="copyNfcLink()" class="bg-slate-800 text-xs px-3 py-1.5 rounded-lg text-white">نسخ الرابط 📋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- صوت تنبيه للباريستا -->
+  <audio id="bellSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // إعدادات مشروعك في Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyA6XF8cHhJGdKNemebYNdQoJVMy3Ektphw",
+      authDomain: "smart-cafe-df364.firebaseapp.com",
+      projectId: "smart-cafe-df364",
+      storageBucket: "smart-cafe-df364.firebasestorage.app",
+      messagingSenderId: "831540197184",
+      appId: "1:831540197184:web:4095e4cc03b3fb01b2aca5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // بيانات المينيو (تقدر تعدل الأسعار والأصناف براحتك)
+    const MENU_ITEMS = [
+      { id: 1, name: "إسبريسو سنجل", price: 35, cat: "hot", emoji: "☕", desc: "قهوة مركزة محمصة بعناية" },
+      { id: 2, name: "كابتشينو كلاسيك", price: 55, cat: "hot", emoji: "🥛", desc: "إسبريسو مع فوم حليب غني" },
+      { id: 3, name: "سبانش لاتيه مثلج", price: 70, cat: "iced", emoji: "🧊", desc: "إسبريسو مثلج مع حليب مكثف محلى" },
+      { id: 4, name: "آيس كراميل ماكياتو", price: 75, cat: "iced", emoji: "🥤", desc: "طبقات الحليب البارد والقهوة وصوص الكراميل" },
+      { id: 5, name: "تشيز كيك لوتس", price: 85, cat: "dessert", emoji: "🍰", desc: "قطعة تشيز كيك كريمي بصوص اللوتس" },
+      { id: 6, name: "مولتن كيك شوكولاتة", price: 90, cat: "dessert", emoji: "🍫", desc: "كيك شوكولاتة دافئ مع بولة آيس كريم" }
+    ];
+
+    let currentTable = null;
+    let cart = [];
+    let selectedItem = null;
+    let lastOrderTime = 0;
+
+    // 1. قراءة رقم الترابيزة من الرابط (?table=5)
+    const urlParams = new URLSearchParams(window.location.search);
+    const tableParam = parseInt(urlParams.get('table'));
+    if (tableParam && tableParam >= 1 && tableParam <= 50) {
+      setTable(tableParam);
+    } else {
+      document.getElementById('tableSelectorBox').classList.remove('hidden');
+    }
+
+    function setTable(num) {
+      currentTable = num;
+      const badge = document.getElementById('tableBadge');
+      badge.textContent = `ترابيزة #${num}`;
+      badge.classList.remove('hidden');
+      document.getElementById('tableSelectorBox').classList.add('hidden');
+      document.getElementById('headerSubtitle').textContent = `أهلاً بيك في ترابيزة رقم ${num}`;
+    }
+
+    window.setManualTable = () => {
+      const val = parseInt(document.getElementById('manualTableInput').value);
+      if (val >= 1 && val <= 50) setTable(val);
+      else alert("اختار رقم ترابيزة صحيح من 1 لـ 50");
+    };
+
+    // 2. عرض المينيو
+    window.filterMenu = (cat) => {
+      const grid = document.getElementById('menuGrid');
+      const filtered = cat === 'all' ? MENU_ITEMS : MENU_ITEMS.filter(i => i.cat === cat);
+      grid.innerHTML = filtered.map(item => `
+        <div class="glass p-3.5 rounded-2xl flex justify-between items-center">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl bg-slate-800 p-2.5 rounded-xl">${item.emoji}</span>
+            <div>
+              <h4 class="font-bold text-sm text-white">${item.name}</h4>
+              <p class="text-xs text-slate-400">${item.desc}</p>
+              <p class="text-sm font-extrabold text-amber-400 mt-1">${item.price} ج.م</p>
+            </div>
+          </div>
+          <button onclick="openItemModal(${item.id})" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs transition">
+            + أضف
+          </button>
+        </div>
+      `).join('');
+    };
+    filterMenu('all');
+
+    // 3. إدارة السلة
+    window.openItemModal = (id) => {
+      selectedItem = MENU_ITEMS.find(i => i.id === id);
+      document.getElementById('modalItemName').textContent = selectedItem.name;
+      document.getElementById('modalItemPrice').textContent = `${selectedItem.price} ج.م`;
+      document.getElementById('modalNotes').value = '';
+      document.getElementById('itemModal').classList.remove('hidden');
+    };
+    window.closeItemModal = () => document.getElementById('itemModal').classList.add('hidden');
+
+    window.confirmAddToCart = () => {
+      const sugar = document.getElementById('modalSugar').value;
+      const notes = document.getElementById('modalNotes').value.trim();
+      cart.push({ ...selectedItem, sugar, notes });
+      closeItemModal();
+      updateCartUI();
+    };
+
+    function updateCartUI() {
+      const bar = document.getElementById('cartBar');
+      if (cart.length === 0) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      document.getElementById('cartCount').textContent = cart.length;
+      const total = cart.reduce((sum, i) => sum + i.price, 0);
+      document.getElementById('cartTotal').textContent = total;
+      document.getElementById('modalCartTotal').textContent = total;
+    }
+
+    window.openCartModal = () => {
+      document.getElementById('cartItemsList').innerHTML = cart.map((item, idx) => `
+        <div class="bg-slate-900 p-2.5 rounded-xl flex justify-between items-center text-xs">
+          <div>
+            <p class="font-bold text-white">${item.name} (${item.price} ج.م)</p>
+            <p class="text-slate-400">${item.sugar} ${item.notes ? '- ' + item.notes : ''}</p>
+          </div>
+          <button onclick="removeFromCart(${idx})" class="text-red-400 font-bold px-2">حذف</button>
+        </div>
+      `).join('');
+      document.getElementById('cartModal').classList.remove('hidden');
+    };
+    window.closeCartModal = () => document.getElementById('cartModal').classList.add('hidden');
+    window.removeFromCart = (idx) => { cart.splice(idx, 1); updateCartUI(); openCartModal(); if(cart.length===0) closeCartModal(); };
+
+    // 4. إرسال الأوردر لـ Firebase (مع حماية ضد السبام)
+    window.submitOrder = async () => {
+      if (!currentTable) { alert("من فضلك اختار رقم الترابيزة الأول!"); closeCartModal(); return; }
+      const now = Date.now();
+      if (now - lastOrderTime < 30000) { alert("استنى 30 ثانية قبل ما تبعت أوردر تاني يا فندم ⏳"); return; }
+
+      const btn = document.getElementById('submitOrderBtn');
+      btn.disabled = true; btn.textContent = "جاري الإرسال...";
+
+      try {
+        const total = cart.reduce((sum, i) => sum + i.price, 0);
+        const docRef = await addDoc(collection(db, "orders"), {
+          tableNumber: currentTable,
+          items: cart.map(i => ({ name: i.name, price: i.price, sugar: i.sugar, notes: i.notes })),
+          total: total,
+          status: "pending", // pending -> preparing -> ready
+          createdAt: serverTimestamp()
+        });
+
+        lastOrderTime = now;
+        cart = [];
+        updateCartUI();
+        closeCartModal();
+
+        // إظهار شريط التتبع للزبون
+        document.getElementById('activeOrderTracker').classList.remove('hidden');
+        document.getElementById('trackerOrderId').textContent = `#${docRef.id.slice(0,5)}`;
+        alert("تم إرسال طلبك للباريستا بنجاح! ☕🚀");
+      } catch (err) {
+        alert("حصل خطأ أثناء الإرسال، اتأكد من إعدادات Firebase Rules: " + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "إرسال الأوردر للباريستا 🚀";
+      }
+    };
+
+    // 5. نداء الويتر
+    window.callWaiter = async (reason) => {
+      if (!currentTable) { alert("اختار رقم الترابيزة الأول من فوق!"); return; }
+      try {
+        await addDoc(collection(db, "calls"), {
+          tableNumber: currentTable,
+          reason: reason,
+          createdAt: serverTimestamp()
+        });
+        alert(`تم إبلاغ الويتر لترابيزة #${currentTable} 🔔`);
+      } catch (e) {
+        alert("تعذر الإرسال: " + e.message);
+      }
+    };
+
+    // 6. التبديل لشاشة الستاف وتسجيل الدخول
+    window.toggleView = () => {
+      const cust = document.getElementById('customerView');
+      const staff = document.getElementById('staffView');
+      const btn = document.getElementById('modeSwitchBtn');
+      if (staff.classList.contains('hidden')) {
+        cust.classList.add('hidden'); staff.classList.remove('hidden');
+        btn.textContent = "رجوع للمينيو 📱";
+      } else {
+        staff.classList.add('hidden'); cust.classList.remove('hidden');
+        btn.textContent = "دخول الستاف 🔐";
+      }
+    };
+
+    window.loginStaff = async () => {
+      const email = document.getElementById('staffEmail').value.trim();
+      const pass = document.getElementById('staffPassword').value;
+      const errBox = document.getElementById('loginError');
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        errBox.classList.add('hidden');
+      } catch (e) {
+        errBox.textContent = "بيانات الدخول غير صحيحة!";
+        errBox.classList.remove('hidden');
+      }
+    };
+
+    window.logoutStaff = () => signOut(auth);
+
+    // 7. الاستماع اللحظي (Real-time) للطلبات ونداءات الويتر بعد تسجيل الدخول
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('staffLoginBox').classList.add('hidden');
+        document.getElementById('staffDashboard').classList.remove('hidden');
+        listenToOrders();
+        listenToCalls();
+      } else {
+        document.getElementById('staffLoginBox').classList.remove('hidden');
+        document.getElementById('staffDashboard').classList.add('hidden');
+      }
+    });
+
+    let initialLoad = true;
+    function listenToOrders() {
+      const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        if (!initialLoad && snapshot.docChanges().some(c => c.type === 'added')) {
+          document.getElementById('bellSound').play().catch(()=>{});
+        }
+        initialLoad = false;
+
+        const list = document.getElementById('ordersList');
+        const readyAlerts = [];
+        list.innerHTML = '';
+
+        snapshot.forEach((docSnap) => {
+          const o = docSnap.data();
+          const id = docSnap.id;
+
+          // لو الأوردر جاهز، يظهر تنبيه للويتر فوق
+          if (o.status === 'ready') {
+            readyAlerts.push(`
+              <div class="bg-emerald-500/20 border border-emerald-500 p-3 rounded-xl flex justify-between items-center">
+                <div>
+                  <p class="font-extrabold text-emerald-300 text-sm">✅ أوردر ترابيزة #${o.tableNumber} جاهز على البار!</p>
+                  <p class="text-xs text-slate-300">الويتر يتوجه للاستلام والتقديم</p>
+                </div>
+                <button onclick="completeOrder('${id}')" class="bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">تم التقديم ✔️</button>
+              </div>
+            `);
+          }
+
+          list.innerHTML += `
+            <div class="glass p-4 rounded-2xl border-l-4 ${o.status==='pending'?'border-amber-500':o.status==='preparing'?'border-sky-500':'border-emerald-500'} space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="bg-amber-500 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-lg text-sm">ترابيزة #${o.tableNumber}</span>
+                <span class="text-xs font-bold ${o.status==='pending'?'text-amber-400':o.status==='preparing'?'text-sky-400':'text-emerald-400'}">
+                  ${o.status==='pending'?'🆕 طلب جديد':o.status==='preparing'?'🔥 جاري التحضير':'✅ جاهز للويتر'}
+                </span>
+              </div>
+              <ul class="text-xs space-y-1 text-slate-200 border-y border-slate-700/70 py-2">
+                ${o.items.map(i => `<li>• <b>${i.name}</b> (${i.sugar}) ${i.notes ? `<span class="text-amber-300">[${i.notes}]</span>` : ''}</li>`).join('')}
+              </ul>
+              <div class="flex justify-between items-center pt-1">
+                <span class="text-xs font-bold text-slate-400">الإجمالي: ${o.total} ج.م</span>
+                <div class="flex gap-1.5">
+                  ${o.status === 'pending' ? `<button onclick="updateStatus('${id}', 'preparing')" class="bg-sky-500 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs">بدء التحضير ☕</button>` : ''}
+                  ${o.status === 'preparing' ? `<button onclick="updateStatus('${id}', 'ready')" class="bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs">جاهز للتقديم ✅</button>` : ''}
+                  <button onclick="completeOrder('${id}')" class="bg-slate-800 text-slate-400 px-2.5 py-1 rounded-lg text-xs">إنهاء</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        renderWaiterBox(readyAlerts);
+      });
+    }
+
+    let customerCalls = [];
+    let readyOrderCards = [];
+    function renderWaiterBox(newReady = null) {
+      if (newReady !== null) readyOrderCards = newReady;
+      const box = document.getElementById('waiterAlertsList');
+      const all = [...readyOrderCards, ...customerCalls];
+      box.innerHTML = all.length ? all.join('') : '<p class="text-xs text-slate-500">لا توجد نداءات حالياً...</p>';
+    }
+
+    function listenToCalls() {
+      const q = query(collection(db, "calls"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        customerCalls = [];
+        snapshot.forEach((d) => {
+          const c = d.data();
+          customerCalls.push(`
+            <div class="bg-sky-500/20 border border-sky-500 p-3 rounded-xl flex justify-between items-center">
+              <div>
+                <p class="font-extrabold text-sky-300 text-sm">🔔 ترابيزة #${c.tableNumber}</p>
+                <p class="text-xs text-white">${c.reason}</p>
+              </div>
+              <button onclick="dismissCall('${d.id}')" class="bg-sky-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">تم الاستجابة</button>
+            </div>
+          `);
+        });
+        renderWaiterBox();
+      });
+    }
+
+    window.updateStatus = async (id, status) => {
+      await updateDoc(doc(db, "orders", id), { status });
+    };
+    window.completeOrder = async (id) => {
+      if(confirm("تأكيد إنهاء الأوردر وإزالته من الشاشة؟")) await deleteDoc(doc(db, "orders", id));
+    };
+    window.dismissCall = async (id) => {
+      await deleteDoc(doc(db, "calls", id));
+    };
+
+    // 8. توليد QR Code ورابط NFC
+    window.generateTableQR = () => {
+      const num = document.getElementById('qrTableNum').value || 1;
+      const baseUrl = window.location.origin + window.location.pathname;
+      const fullLink = `${baseUrl}?table=${num}`;
+      document.getElementById('nfcLinkOutput').value = fullLink;
+      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(fullLink)}`;
+      document.getElementById('qrResultBox').classList.remove('hidden');
+    };
+    window.copyNfcLink = () => {
+      const inp = document.getElementById('nfcLinkOutput');
+      inp.select();
+      navigator.clipboard.writeText(inp.value);
+      alert("تم نسخ الرابط! جاهز للنسخ على ستيكر الـ NFC 📲");
+    };
+  </script>
+</body>
+</html>
