@@ -3,115 +3,127 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SMART CAFE | Digital Menu & POS</title>
+  <title>SMART CAFE | المينيو الرقمي</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #090d16; color: #f1f5f9; }
-    .panel { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.07); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body class="min-h-screen pb-28 antialiased">
 
   <!-- الهيدر العلوي -->
-  <header class="sticky top-0 z-40 panel px-5 py-3.5 flex justify-between items-center border-b border-slate-800/80">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+  <header class="sticky top-0 z-40 cafe-header px-4 py-3.5 flex justify-between items-center">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: var(--accent-caramel); color: #fff;">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zm4-4h2m4 0h2"/></svg>
       </div>
       <div>
-        <h1 class="font-extrabold text-base tracking-wide text-white leading-tight">SMART CAFE</h1>
-        <p id="headerSubtitle" class="text-[11px] text-slate-400">نظام الطلب الذكي</p>
+        <h1 class="font-extrabold text-base tracking-wide leading-tight">SMART CAFE</h1>
+        <p id="headerSubtitle" class="text-[11px] text-muted">تجربة قهوة استثنائية</p>
       </div>
     </div>
-    <div class="flex items-center gap-2.5">
-      <span id="tableBadge" class="hidden bg-amber-500/15 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-lg text-xs font-bold">
+
+    <div class="flex items-center gap-2">
+      <span id="tableBadge" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background-color: var(--accent-olive);">
         طاولة #--
       </span>
-      <button onclick="toggleView()" id="modeSwitchBtn" class="text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-lg border border-slate-700/80 transition">
-        إدارة التشغيل
+
+      <!-- زرار الدارك والوايت مود -->
+      <button onclick="toggleTheme()" id="themeToggleBtn" aria-label="تغيير المظهر" class="btn-outline p-2 rounded-lg">
+        <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+
+      <button onclick="toggleView()" id="modeSwitchBtn" class="btn-outline text-xs font-bold px-3 py-2 rounded-lg">
+        التشغيل
       </button>
     </div>
   </header>
 
   <!-- ==================== 1. واجهة العميل ==================== -->
   <main id="customerView" class="max-w-xl mx-auto p-4 space-y-5">
+
+    <!-- بانر ترحيبي فخم مستوحى من الهوية -->
+    <div class="cafe-hero rounded-2xl p-5 flex justify-between items-center shadow-lg">
+      <div class="space-y-1.5">
+        <span class="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full font-bold" style="background-color: rgba(200,138,75,0.2); color: #C88A4B;">Specialty Coffee</span>
+        <h2 class="text-lg font-extrabold leading-snug">قهوتك المحضرة بعناية،<br/>تصل إلى طاولتك مباشرة</h2>
+        <p class="text-xs opacity-75">اختر مشروبك المفضل وسنقوم بتحضيره فوراً</p>
+      </div>
+      <div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style="background-color: rgba(200,138,75,0.15); color: #C88A4B;">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zm4-4h2m4 0h2"/></svg>
+      </div>
+    </div>
     
-    <!-- اختيار رقم الطاولة يدوياً في حال عدم وجود رابط NFC/QR -->
-    <div id="tableSelectorBox" class="hidden panel p-4 rounded-2xl border-amber-500/30 space-y-2.5">
-      <p class="text-xs text-amber-300 font-bold">يرجى تحديد رقم الطاولة للمتابعة:</p>
+    <!-- اختيار رقم الطاولة يدوياً -->
+    <div id="tableSelectorBox" class="hidden cafe-card p-4 rounded-2xl space-y-2.5">
+      <p class="text-xs font-bold text-caramel">يرجى تحديد رقم الطاولة للمتابعة:</p>
       <div class="flex gap-2">
-        <input type="number" id="manualTableInput" min="1" max="50" placeholder="رقم الطاولة (1 - 50)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
-        <button onclick="setManualTable()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs transition">تأكيد</button>
+        <input type="number" id="manualTableInput" min="1" max="50" placeholder="رقم الطاولة (1 - 50)" class="cafe-input w-full rounded-xl px-3.5 py-2 text-sm">
+        <button onclick="setManualTable()" class="btn-caramel px-5 py-2 rounded-xl text-xs">تأكيد</button>
       </div>
     </div>
 
     <!-- تتبع حالة الطلب الحالي -->
-    <div id="activeOrderTracker" class="hidden panel p-4 rounded-2xl border-emerald-500/30 space-y-2.5">
+    <div id="activeOrderTracker" class="hidden cafe-card p-4 rounded-2xl space-y-2" style="border-color: var(--accent-olive);">
       <div class="flex justify-between items-center">
-        <span class="text-xs text-emerald-400 font-bold flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs font-bold text-olive flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: var(--accent-olive);"></span>
           حالة طلبك الحالي
         </span>
-        <span id="trackerOrderId" class="text-xs font-mono text-slate-400"></span>
+        <span id="trackerOrderId" class="text-xs font-mono text-muted"></span>
       </div>
-      <p id="trackerStatusText" class="text-sm font-bold text-white">تم إرسال الطلب إلى الباريستا</p>
-      <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-        <div id="trackerProgress" class="bg-amber-500 h-full transition-all duration-500" style="width: 35%"></div>
-      </div>
+      <p id="trackerStatusText" class="text-sm font-bold">تم إرسال الطلب إلى الباريستا</p>
     </div>
 
     <!-- أزرار الخدمة السريعة -->
     <div class="grid grid-cols-2 gap-2.5">
-      <button onclick="callWaiter('طلب ويتر للمساعدة')" class="panel hover:bg-slate-800/80 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 border border-slate-800 transition">
-        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      <button onclick="callWaiter('طلب نادل للمساعدة')" class="cafe-card hover:opacity-90 py-3 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-caramel" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
         استدعاء النادل
       </button>
-      <button onclick="callWaiter('طلب الفاتورة / الحساب')" class="panel hover:bg-slate-800/80 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 border border-slate-800 transition">
-        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+      <button onclick="callWaiter('طلب الفاتورة / الحساب')" class="cafe-card hover:opacity-90 py-3 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-olive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
         طلب الفاتورة
       </button>
     </div>
 
     <!-- تصنيفات القائمة -->
     <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-      <button onclick="filterMenu('all', this)" class="cat-btn bg-amber-500 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-xs whitespace-nowrap transition">الكل</button>
-      <button onclick="filterMenu('hot', this)" class="cat-btn bg-slate-900 text-slate-400 border border-slate-800 font-semibold px-4 py-1.5 rounded-lg text-xs whitespace-nowrap transition">قهوة ساخنة</button>
-      <button onclick="filterMenu('iced', this)" class="cat-btn bg-slate-900 text-slate-400 border border-slate-800 font-semibold px-4 py-1.5 rounded-lg text-xs whitespace-nowrap transition">مشروبات مثلجة</button>
-      <button onclick="filterMenu('dessert', this)" class="cat-btn bg-slate-900 text-slate-400 border border-slate-800 font-semibold px-4 py-1.5 rounded-lg text-xs whitespace-nowrap transition">الحلويات</button>
+      <button onclick="filterMenu('all', this)" class="cat-btn btn-caramel px-4 py-2 rounded-xl text-xs whitespace-nowrap">الكل</button>
+      <button onclick="filterMenu('hot', this)" class="cat-btn btn-outline font-semibold px-4 py-2 rounded-xl text-xs whitespace-nowrap">قهوة ساخنة</button>
+      <button onclick="filterMenu('iced', this)" class="cat-btn btn-outline font-semibold px-4 py-2 rounded-xl text-xs whitespace-nowrap">مشروبات مثلجة</button>
+      <button onclick="filterMenu('dessert', this)" class="cat-btn btn-outline font-semibold px-4 py-2 rounded-xl text-xs whitespace-nowrap">الحلويات</button>
     </div>
 
     <!-- قائمة الأصناف -->
     <div id="menuGrid" class="grid grid-cols-1 gap-3"></div>
 
     <!-- شريط السلة السفلي -->
-    <div id="cartBar" class="hidden fixed bottom-4 left-4 right-4 max-w-xl mx-auto bg-amber-500 text-slate-950 p-3.5 rounded-2xl shadow-2xl flex justify-between items-center z-50">
+    <div id="cartBar" class="hidden fixed bottom-4 left-4 right-4 max-w-xl mx-auto cafe-hero p-3.5 rounded-2xl shadow-2xl flex justify-between items-center z-50">
       <div>
-        <p class="text-[11px] font-bold opacity-80">الطلبات المختارة (<span id="cartCount">0</span>)</p>
-        <p class="text-base font-extrabold"><span id="cartTotal">0</span> ج.م</p>
+        <p class="text-[11px] opacity-75">الطلبات المختارة (<span id="cartCount">0</span>)</p>
+        <p class="text-base font-extrabold" style="color: #C88A4B;"><span id="cartTotal">0</span> ج.م</p>
       </div>
-      <button onclick="openCartModal()" class="bg-slate-950 text-white font-bold px-5 py-2.5 rounded-xl text-xs tracking-wide shadow">
+      <button onclick="openCartModal()" class="btn-caramel px-5 py-2.5 rounded-xl text-xs shadow">
         مراجعة الطلب
       </button>
     </div>
   </main>
 
   <!-- نافذة تخصيص الصنف -->
-  <div id="itemModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-    <div class="panel w-full max-w-md rounded-2xl p-5 space-y-4 border border-slate-800">
-      <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+  <div id="itemModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="cafe-card w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-start pb-3" style="border-bottom: 1px solid var(--border-color);">
         <div>
-          <h3 id="modalItemName" class="text-base font-extrabold text-white"></h3>
-          <p id="modalItemPrice" class="text-xs font-bold text-amber-400 mt-0.5"></p>
+          <h3 id="modalItemName" class="text-base font-extrabold"></h3>
+          <p id="modalItemPrice" class="text-xs font-bold text-caramel mt-0.5"></p>
         </div>
-        <button onclick="closeItemModal()" class="text-slate-400 hover:text-white p-1">
+        <button onclick="closeItemModal()" class="text-muted p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
       <div>
-        <label class="text-xs text-slate-400 block mb-1.5">مستوى السكر</label>
-        <select id="modalSugar" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+        <label class="text-xs text-muted block mb-1.5">مستوى السكر</label>
+        <select id="modalSugar" class="cafe-input w-full rounded-xl p-2.5 text-xs">
           <option value="سكر مظبوط">سكر مظبوط</option>
           <option value="بدون سكر">بدون سكر</option>
           <option value="سكر زيادة">سكر زيادة</option>
@@ -119,87 +131,87 @@
         </select>
       </div>
       <div>
-        <label class="text-xs text-slate-400 block mb-1.5">ملاحظات التحضير (اختياري)</label>
-        <input type="text" id="modalNotes" placeholder="مثال: حليب قليل الدسم، بدون ثلج..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+        <label class="text-xs text-muted block mb-1.5">ملاحظات التحضير (اختياري)</label>
+        <input type="text" id="modalNotes" placeholder="مثال: حليب قليل الدسم، بدون ثلج..." class="cafe-input w-full rounded-xl p-2.5 text-xs">
       </div>
-      <button onclick="confirmAddToCart()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">
+      <button onclick="confirmAddToCart()" class="btn-caramel w-full py-3 rounded-xl text-xs">
         إضافة إلى السلة
       </button>
     </div>
   </div>
 
   <!-- نافذة ملخص السلة -->
-  <div id="cartModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-    <div class="panel w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[85vh] flex flex-col border border-slate-800">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white">ملخص الطلب</h3>
-        <button onclick="closeCartModal()" class="text-slate-400 hover:text-white p-1">
+  <div id="cartModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="cafe-card w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center pb-3" style="border-bottom: 1px solid var(--border-color);">
+        <h3 class="text-base font-extrabold">ملخص الطلب</h3>
+        <button onclick="closeCartModal()" class="text-muted p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
       <div id="cartItemsList" class="overflow-y-auto space-y-2 flex-1"></div>
-      <div class="border-t border-slate-800 pt-3 flex justify-between font-extrabold text-sm">
-        <span class="text-slate-300">الإجمالي المستحق</span>
-        <span class="text-amber-400"><span id="modalCartTotal">0</span> ج.م</span>
+      <div class="pt-3 flex justify-between font-extrabold text-sm" style="border-top: 1px solid var(--border-color);">
+        <span class="text-muted">الإجمالي المستحق</span>
+        <span class="text-caramel"><span id="modalCartTotal">0</span> ج.م</span>
       </div>
-      <button id="submitOrderBtn" onclick="submitOrder()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs transition">
+      <button id="submitOrderBtn" onclick="submitOrder()" class="btn-olive w-full py-3.5 rounded-xl text-xs">
         تأكيد وإرسال الطلب
       </button>
     </div>
   </div>
 
-  <!-- ==================== 2. لوحة الباريستا والنادل (محمية) ==================== -->
+  <!-- ==================== 2. لوحة الباريستا والنادل ==================== -->
   <section id="staffView" class="hidden max-w-4xl mx-auto p-4 space-y-6">
     
     <!-- تسجيل الدخول -->
-    <div id="staffLoginBox" class="max-w-sm mx-auto panel p-6 rounded-2xl space-y-4 mt-8 border border-slate-800">
+    <div id="staffLoginBox" class="max-w-sm mx-auto cafe-card p-6 rounded-2xl space-y-4 mt-8">
       <div class="text-center space-y-1">
-        <h2 class="text-lg font-extrabold text-white">بوابة فريق العمل</h2>
-        <p class="text-xs text-slate-400">يرجى تسجيل الدخول للوصول إلى شاشة الطلبات</p>
+        <h2 class="text-lg font-extrabold">بوابة فريق العمل</h2>
+        <p class="text-xs text-muted">يرجى تسجيل الدخول للوصول إلى شاشة الطلبات</p>
       </div>
-      <input type="email" id="staffEmail" placeholder="البريد الإلكتروني" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500">
-      <input type="password" id="staffPassword" placeholder="كلمة المرور" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500">
-      <button onclick="loginStaff()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition">تسجيل الدخول</button>
-      <p id="loginError" class="text-xs text-red-400 text-center hidden"></p>
+      <input type="email" id="staffEmail" placeholder="البريد الإلكتروني" class="cafe-input w-full rounded-xl p-3 text-xs">
+      <input type="password" id="staffPassword" placeholder="كلمة المرور" class="cafe-input w-full rounded-xl p-3 text-xs">
+      <button onclick="loginStaff()" class="btn-caramel w-full py-3 rounded-xl text-xs">تسجيل الدخول</button>
+      <p id="loginError" class="text-xs text-red-500 text-center hidden"></p>
     </div>
 
     <!-- لوحة التحكم -->
     <div id="staffDashboard" class="hidden space-y-6">
-      <div class="flex justify-between items-center panel px-4 py-3 rounded-xl">
-        <span class="text-xs text-emerald-400 font-semibold flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <div class="flex justify-between items-center cafe-card px-4 py-3 rounded-xl">
+        <span class="text-xs font-bold text-olive flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full" style="background-color: var(--accent-olive);"></span>
           متصل بالنظام اللحظي
         </span>
-        <button onclick="logoutStaff()" class="text-xs bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-3 py-1 rounded-lg transition">تسجيل خروج</button>
+        <button onclick="logoutStaff()" class="text-xs bg-red-500/10 text-red-500 border border-red-500/20 px-3 py-1 rounded-lg font-bold">تسجيل خروج</button>
       </div>
 
       <!-- إشعارات النادل -->
       <div>
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400 mb-2.5">إشعارات النادل والطلبات الجاهزة</h3>
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-caramel mb-2.5">إشعارات النادل والطلبات الجاهزة</h3>
         <div id="waiterAlertsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <p class="text-xs text-slate-500">لا توجد إشعارات نشطة حالياً</p>
+          <p class="text-xs text-muted">لا توجد إشعارات نشطة حالياً</p>
         </div>
       </div>
 
       <!-- شاشة الباريستا -->
       <div>
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2.5">طلبات التحضير (Barista KDS)</h3>
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-olive mb-2.5">طلبات التحضير (Barista KDS)</h3>
         <div id="ordersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
       <!-- مولد روابط NFC و QR -->
-      <div class="panel p-4 rounded-2xl space-y-3 border border-slate-800">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">إعداد رموز الطاولات (NFC / QR)</h3>
+      <div class="cafe-card p-4 rounded-2xl space-y-3">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider">إعداد رموز الطاولات (NFC / QR)</h3>
         <div class="flex gap-2">
-          <input type="number" id="qrTableNum" min="1" max="50" value="1" placeholder="رقم الطاولة" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white w-32">
-          <button onclick="generateTableQR()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl text-xs border border-slate-700 transition">توليد الرمز والرابط</button>
+          <input type="number" id="qrTableNum" min="1" max="50" value="1" placeholder="رقم الطاولة" class="cafe-input rounded-xl px-3 py-2 text-xs w-32">
+          <button onclick="generateTableQR()" class="btn-caramel px-4 py-2 rounded-xl text-xs">توليد الرمز والرابط</button>
         </div>
-        <div id="qrResultBox" class="hidden pt-2 flex flex-col sm:flex-row items-center gap-4 border-t border-slate-800/80">
-          <img id="qrImage" src="" alt="QR Code" class="w-32 h-32 bg-white p-2 rounded-xl">
+        <div id="qrResultBox" class="hidden pt-3 flex flex-col sm:flex-row items-center gap-4" style="border-top: 1px solid var(--border-color);">
+          <img id="qrImage" src="" alt="QR Code" class="w-32 h-32 bg-white p-2 rounded-xl border">
           <div class="space-y-2 text-center sm:text-right flex-1">
-            <p class="text-xs text-slate-400">الرابط المخصص لبرمجة شريحة NFC:</p>
-            <input type="text" id="nfcLinkOutput" readonly class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs font-mono text-amber-300">
-            <button onclick="copyNfcLink()" class="bg-amber-500 text-slate-950 font-bold text-xs px-4 py-1.5 rounded-lg">نسخ الرابط</button>
+            <p class="text-xs text-muted">الرابط المخصص لبرمجة شريحة NFC:</p>
+            <input type="text" id="nfcLinkOutput" readonly class="cafe-input w-full rounded-lg p-2 text-xs font-mono text-caramel">
+            <button onclick="copyNfcLink()" class="btn-olive text-xs px-4 py-1.5 rounded-lg">نسخ الرابط</button>
           </div>
         </div>
       </div>
@@ -210,7 +222,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, getDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
@@ -225,6 +237,21 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
+
+    // إدارة الثيم (الوضع الفاتح الكريمي / الوضع الداكن الإسبريسو)
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('cafe_theme', theme);
+      document.getElementById('sunIcon').classList.toggle('hidden', theme !== 'dark');
+      document.getElementById('moonIcon').classList.toggle('hidden', theme === 'dark');
+    }
+    const savedTheme = localStorage.getItem('cafe_theme') || 'light';
+    applyTheme(savedTheme);
+
+    window.toggleTheme = () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    };
 
     const MENU_ITEMS = [
       { id: 1, name: "إسبريسو سنجل", price: 35, cat: "hot", desc: "استخلاص مركز من بن أرابيكا محمص بعناية" },
@@ -266,20 +293,20 @@
     window.filterMenu = (cat, btnEl = null) => {
       if (btnEl) {
         document.querySelectorAll('.cat-btn').forEach(b => {
-          b.className = "cat-btn bg-slate-900 text-slate-400 border border-slate-800 font-semibold px-4 py-1.5 rounded-lg text-xs whitespace-nowrap transition";
+          b.className = "cat-btn btn-outline font-semibold px-4 py-2 rounded-xl text-xs whitespace-nowrap";
         });
-        btnEl.className = "cat-btn bg-amber-500 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-xs whitespace-nowrap transition";
+        btnEl.className = "cat-btn btn-caramel px-4 py-2 rounded-xl text-xs whitespace-nowrap";
       }
       const grid = document.getElementById('menuGrid');
       const filtered = cat === 'all' ? MENU_ITEMS : MENU_ITEMS.filter(i => i.cat === cat);
       grid.innerHTML = filtered.map(item => `
-        <div class="panel p-4 rounded-2xl flex justify-between items-center gap-3 hover:border-slate-700 transition">
+        <div class="cafe-card p-4 rounded-2xl flex justify-between items-center gap-3">
           <div class="space-y-1">
-            <h4 class="font-bold text-sm text-white">${item.name}</h4>
-            <p class="text-xs text-slate-400 leading-relaxed">${item.desc}</p>
-            <p class="text-xs font-extrabold text-amber-400 pt-1">${item.price} ج.م</p>
+            <h4 class="font-bold text-sm">${item.name}</h4>
+            <p class="text-xs text-muted leading-relaxed">${item.desc}</p>
+            <p class="text-xs font-extrabold text-caramel pt-1">${item.price} ج.م</p>
           </div>
-          <button onclick="openItemModal(${item.id})" class="bg-slate-800 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-slate-700 hover:border-amber-500 font-bold px-4 py-2 rounded-xl text-xs transition shrink-0">
+          <button onclick="openItemModal(${item.id})" class="btn-caramel px-4 py-2 rounded-xl text-xs shrink-0">
             إضافة
           </button>
         </div>
@@ -316,12 +343,12 @@
 
     window.openCartModal = () => {
       document.getElementById('cartItemsList').innerHTML = cart.map((item, idx) => `
-        <div class="bg-slate-950 border border-slate-800/80 p-3 rounded-xl flex justify-between items-center text-xs">
+        <div class="cafe-input p-3 rounded-xl flex justify-between items-center text-xs">
           <div>
-            <p class="font-bold text-white">${item.name} — <span class="text-amber-400">${item.price} ج.م</span></p>
-            <p class="text-slate-400 mt-0.5">${item.sugar}${item.notes ? ' | ' + item.notes : ''}</p>
+            <p class="font-bold">${item.name} — <span class="text-caramel">${item.price} ج.م</span></p>
+            <p class="text-muted mt-0.5">${item.sugar}${item.notes ? ' | ' + item.notes : ''}</p>
           </div>
-          <button onclick="removeFromCart(${idx})" class="text-red-400 hover:text-red-300 font-semibold px-2">إزالة</button>
+          <button onclick="removeFromCart(${idx})" class="text-red-500 font-bold px-2">إزالة</button>
         </div>
       `).join('');
       document.getElementById('cartModal').classList.remove('hidden');
@@ -382,10 +409,10 @@
       const btn = document.getElementById('modeSwitchBtn');
       if (staff.classList.contains('hidden')) {
         cust.classList.add('hidden'); staff.classList.remove('hidden');
-        btn.textContent = "واجهة القائمة";
+        btn.textContent = "القائمة";
       } else {
         staff.classList.add('hidden'); cust.classList.remove('hidden');
-        btn.textContent = "إدارة التشغيل";
+        btn.textContent = "التشغيل";
       }
     };
 
@@ -435,33 +462,35 @@
 
           if (o.status === 'ready') {
             readyAlerts.push(`
-              <div class="bg-emerald-500/10 border border-emerald-500/40 p-3.5 rounded-xl flex justify-between items-center">
+              <div class="cafe-card p-3.5 rounded-xl flex justify-between items-center" style="border-right: 4px solid var(--accent-olive);">
                 <div>
-                  <p class="font-extrabold text-emerald-300 text-xs">طلب طاولة #${o.tableNumber} جاهز للتقديم</p>
-                  <p class="text-[11px] text-slate-400 mt-0.5">يرجى الاستلام من البار</p>
+                  <p class="font-extrabold text-olive text-xs">طلب طاولة #${o.tableNumber} جاهز للتقديم</p>
+                  <p class="text-[11px] text-muted mt-0.5">يرجى الاستلام من البار</p>
                 </div>
-                <button onclick="completeOrder('${id}')" class="bg-emerald-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">تم التسليم</button>
+                <button onclick="completeOrder('${id}')" class="btn-olive px-3 py-1.5 rounded-lg text-xs">تم التسليم</button>
               </div>
             `);
           }
 
+          const borderStyle = o.status === 'pending' ? 'var(--accent-caramel)' : o.status === 'preparing' ? '#2C1E16' : 'var(--accent-olive)';
+
           list.innerHTML += `
-            <div class="panel p-4 rounded-2xl border-r-4 ${o.status==='pending'?'border-amber-500':o.status==='preparing'?'border-sky-500':'border-emerald-500'} space-y-2.5">
+            <div class="cafe-card p-4 rounded-2xl space-y-2.5" style="border-right: 4px solid ${borderStyle};">
               <div class="flex justify-between items-center">
-                <span class="bg-slate-800 text-amber-400 border border-slate-700 font-extrabold px-2.5 py-0.5 rounded-md text-xs">طاولة #${o.tableNumber}</span>
-                <span class="text-[11px] font-bold ${o.status==='pending'?'text-amber-400':o.status==='preparing'?'text-sky-400':'text-emerald-400'}">
+                <span class="btn-caramel px-2.5 py-0.5 rounded-md text-xs">طاولة #${o.tableNumber}</span>
+                <span class="text-[11px] font-bold ${o.status==='ready'?'text-olive':'text-caramel'}">
                   ${o.status==='pending'?'قيد الانتظار':o.status==='preparing'?'جاري التحضير':'جاهز للتقديم'}
                 </span>
               </div>
-              <ul class="text-xs space-y-1.5 text-slate-200 border-y border-slate-800 py-2.5">
-                ${o.items.map(i => `<li>• <span class="font-bold">${i.name}</span> <span class="text-slate-400">(${i.sugar})</span> ${i.notes ? `<span class="text-amber-300 text-[11px]">[${i.notes}]</span>` : ''}</li>`).join('')}
+              <ul class="text-xs space-y-1.5 py-2.5" style="border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+                ${o.items.map(i => `<li>• <span class="font-bold">${i.name}</span> <span class="text-muted">(${i.sugar})</span> ${i.notes ? `<span class="text-caramel text-[11px]">[${i.notes}]</span>` : ''}</li>`).join('')}
               </ul>
               <div class="flex justify-between items-center pt-0.5">
-                <span class="text-xs font-bold text-slate-400">الإجمالي: ${o.total} ج.م</span>
+                <span class="text-xs font-bold text-muted">الإجمالي: ${o.total} ج.م</span>
                 <div class="flex gap-1.5">
-                  ${o.status === 'pending' ? `<button onclick="updateStatus('${id}', 'preparing')" class="bg-sky-500 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs">بدء التحضير</button>` : ''}
-                  ${o.status === 'preparing' ? `<button onclick="updateStatus('${id}', 'ready')" class="bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs">جاهز</button>` : ''}
-                  <button onclick="completeOrder('${id}')" class="bg-slate-800 text-slate-400 hover:text-white px-2.5 py-1 rounded-lg text-xs">إغلاق</button>
+                  ${o.status === 'pending' ? `<button onclick="updateStatus('${id}', 'preparing')" class="btn-caramel px-3 py-1 rounded-lg text-xs">بدء التحضير</button>` : ''}
+                  ${o.status === 'preparing' ? `<button onclick="updateStatus('${id}', 'ready')" class="btn-olive px-3 py-1 rounded-lg text-xs">جاهز</button>` : ''}
+                  <button onclick="completeOrder('${id}')" class="btn-outline px-2.5 py-1 rounded-lg text-xs font-semibold">إغلاق</button>
                 </div>
               </div>
             </div>
@@ -478,7 +507,7 @@
       if (newReady !== null) readyOrderCards = newReady;
       const box = document.getElementById('waiterAlertsList');
       const all = [...readyOrderCards, ...customerCalls];
-      box.innerHTML = all.length ? all.join('') : '<p class="text-xs text-slate-500">لا توجد إشعارات نشطة حالياً</p>';
+      box.innerHTML = all.length ? all.join('') : '<p class="text-xs text-muted">لا توجد إشعارات نشطة حالياً</p>';
     }
 
     function listenToCalls() {
@@ -488,12 +517,12 @@
         snapshot.forEach((d) => {
           const c = d.data();
           customerCalls.push(`
-            <div class="bg-sky-500/10 border border-sky-500/40 p-3.5 rounded-xl flex justify-between items-center">
+            <div class="cafe-card p-3.5 rounded-xl flex justify-between items-center" style="border-right: 4px solid var(--accent-caramel);">
               <div>
-                <p class="font-extrabold text-sky-300 text-xs">طاولة #${c.tableNumber}</p>
-                <p class="text-[11px] text-slate-200 mt-0.5">${c.reason}</p>
+                <p class="font-extrabold text-caramel text-xs">طاولة #${c.tableNumber}</p>
+                <p class="text-[11px] mt-0.5">${c.reason}</p>
               </div>
-              <button onclick="dismissCall('${d.id}')" class="bg-sky-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">تمت الاستجابة</button>
+              <button onclick="dismissCall('${d.id}')" class="btn-caramel px-3 py-1.5 rounded-lg text-xs">تمت الاستجابة</button>
             </div>
           `);
         });
@@ -504,9 +533,23 @@
     window.updateStatus = async (id, status) => {
       await updateDoc(doc(db, "orders", id), { status });
     };
+
+    // ترحيل الأوردر لأرشيف المبيعات بدون أي أوقات تحضير لحماية العمال
     window.completeOrder = async (id) => {
-      if(confirm("تأكيد إغلاق الطلب وإزالته من الشاشة؟")) await deleteDoc(doc(db, "orders", id));
+      if (!confirm("تأكيد إغلاق الطلب وترحيله للحسابات؟")) return;
+      const orderRef = doc(db, "orders", id);
+      const snap = await getDoc(orderRef);
+      if (snap.exists()) {
+        const data = snap.data();
+        await addDoc(collection(db, "sales_history"), {
+          items: data.items.map(i => ({ name: i.name, price: i.price })),
+          total: data.total,
+          date: new Date().toISOString().split('T')[0]
+        });
+        await deleteDoc(orderRef);
+      }
     };
+
     window.dismissCall = async (id) => {
       await deleteDoc(doc(db, "calls", id));
     };
